@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Révisions BTS Assurance</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e7c86">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fbf6e9;--ink:#23323a;--or:#f08a24;--ca:#0e7c86;--ok:#2f9e44;--ko:#d62828;--card:#fffdf7;--line:#e6dcc3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;overflow-x:hidden}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.2rem;margin:1em 0 .4em}h3{font-size:1.05rem;margin:.8em 0 .3em}
+svg{width:100%;height:auto;max-width:100%;display:block;margin:8px 0;background:#fff;border-radius:14px;border:1px solid var(--line)}
+svg text{font-family:system-ui,sans-serif}
+.hd{background:var(--ca);color:#fff;border-radius:20px;padding:16px;margin-bottom:14px}
+.hd small{opacity:.9}
+.bar{height:12px;background:#ffffff40;border-radius:8px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--or);border-radius:8px}
+.th{border-left:8px solid var(--tc);padding-left:10px;margin-top:20px}
+.cd{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-top:6px solid var(--tc);border-radius:18px;padding:14px;margin:10px 0;font:inherit;color:inherit;min-height:64px}
+.cd b{display:block}.cd span{font-size:.85rem;opacity:.8}
+button{font:inherit;cursor:pointer}
+.nav{background:var(--ca);color:#fff;border:0;border-radius:14px;padding:12px 16px;min-height:48px}
+.nav.back{background:#fff;color:var(--ca);border:2px solid var(--ca);margin-bottom:10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;-webkit-overflow-scrolling:touch}
+.tabs .nav{white-space:nowrap;background:#fff;color:var(--ca);border:2px solid var(--ca)}
+.tabs .nav.on{background:var(--or);border-color:var(--or);color:#fff}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.f{background:#e3f3f4;border:2px dashed var(--ca);border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}
+.keep{background:#fff1df;border:2px solid var(--or);border-radius:16px;padding:6px 14px;margin:16px 0}
+.tw{overflow-x:auto;margin:8px 0}table{border-collapse:collapse;font-size:.85rem;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#e3f3f4}
+.q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin:12px 0}
+.ans{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--ca);color:var(--ink);border-radius:14px;padding:12px;margin:8px 0;min-height:48px}
+.ans.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans.ko{background:var(--ko);border-color:var(--ko);color:#fff}
+.ex{display:none;background:#fff1df;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:.92rem}
+.q.done .ex{display:block}
+.rev{background:var(--or);color:#fff;border:0;border-radius:14px;padding:12px 16px;min-height:48px}
+.sc{font-weight:700;font-size:1.1rem;text-align:center;margin:14px 0}
+.fc{background:#fff;border:3px solid var(--ca);border-radius:18px;min-height:110px;padding:16px;margin:12px 0;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
+.fc.flip{background:var(--ca);color:#fff}
+.hint{background:#fff;border:2px dashed var(--or);border-radius:14px;padding:10px 14px;font-size:.9rem;margin-top:18px}
+footer{text-align:center;font-size:.85rem;opacity:.75;padding:20px 10px}
+</style></head><body><main id="app"></main>
+<footer id="foot"></footer>
+<script>
+/* ===== Aides SVG (illustrations dessinées dans le code) ===== */
+const S=(w,h,i)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="illustration">${i}</svg>`;
+const R=(x,y,w,h,t,f="#0e7c86",c="#fff")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${f}"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="13" font-weight="600" fill="${c}">${t}</text>`;
+const L=(d,c="#8a8a8a")=>`<path d="${d}" stroke="${c}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`;
+const T=(x,y,t,s=12,c="#23323a",a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" fill="${c}">${t}</text>`;
+
+/* ===== Données de l'application ===== */
+const APP={matiere:"Gestion de sinistres",niveau:"BTS Assurance · 1re année",lycee:"[nom de l’établissement]",ville:"[ville]"};
+const THEMES=[{id:"pers",nom:"Assurances de personnes",couleur:"#0e7c86"},{id:"patri",nom:"Patrimoine et transmission",couleur:"#c9651a"}];
+const CHAPS=[{
+id:"vie",theme:"pers",titre:"L’assurance vie",
+intro:"L’assurance vie est un contrat où l’assureur s’engage, contre des primes, à verser un capital ou une rente selon la vie ou la mort de l’assuré. Elle sert soit à protéger des proches, soit à se constituer une épargne. Contrairement aux assurances de dommages, elle ne répare aucune perte : elle verse une somme convenue d’avance.",
+sections:[
+{titre:"Les trois familles de contrats",
+svg:S(320,170,R(100,8,120,34,"Assurance vie","#f08a24")+L("M160 42V70M160 70H55V105M160 70V105M160 70H265V105")+R(10,105,90,34,"Décès")+R(115,105,90,34,"Vie")+R(220,105,90,34,"Mixte")+T(55,158,"proches protégés",11)+T(160,158,"épargne, retraite",11)+T(265,158,"les deux à la fois",11)),
+html:`<div class="tw"><table><tr><th>Famille</th><th>Qui est payé ?</th><th>Exemples</th></tr>
+<tr><td>Décès</td><td>Le bénéficiaire, si l’assuré meurt pendant le contrat</td><td>Temporaire décès, vie entière, rente survie</td></tr>
+<tr><td>Vie</td><td>L’assuré lui-même, s’il est vivant au terme</td><td>Capital différé, rente différée, rente immédiate</td></tr>
+<tr><td>Mixte</td><td>L’assuré à l’échéance, ou le bénéficiaire en cas de décès avant</td><td>Mixte, terme fixe</td></tr></table></div>
+<p>Le contrat « forfaitaire » autorise le cumul de plusieurs contrats et interdit à l’assureur de se retourner contre un responsable.</p>`},
+{titre:"Les supports d’épargne",
+svg:S(320,170,T(80,18,"Fonds en euros",13,"#0e7c86")+T(240,18,"Unités de compte",13,"#f08a24")+L("M20 140H140M180 140H300","#bbb")+L("M25 130H55V105H85V85H115V60H135","#0e7c86")+L("M185 120L205 80L225 115L250 60L270 100L295 70","#f08a24")+T(80,160,"gains verrouillés",11)+T(240,160,"valeur qui fluctue",11)),
+html:`<div class="tw"><table><tr><th>Support</th><th>Risque</th><th>Ce qui est garanti</th></tr>
+<tr><td>Fonds en euros</td><td>Faible</td><td>Le capital net de frais + les intérêts acquis (effet cliquet)</td></tr>
+<tr><td>Unités de compte</td><td>Élevé</td><td>Le nombre d’unités, pas leur valeur</td></tr>
+<tr><td>Euro-croissance</td><td>Intermédiaire</td><td>Un capital garanti à l’échéance seulement</td></tr></table></div>
+<div class="f">Valeur du contrat en UC = nombre d’UC × valeur d’une UC</div>
+<div class="f">Épargne investie = versement × (1 − taux de frais d’entrée)</div>
+<p>Les frais de gestion en UC sont prélevés en retirant des unités ; sur un fonds en euros, ils s’appliquent à l’épargne constituée.</p>`},
+{titre:"Vie du contrat et sorties",
+svg:S(320,180,R(105,70,110,40,"Contrat","#f08a24")+R(10,10,90,34,"Rachat")+R(115,10,90,34,"Avance")+R(220,10,90,34,"Nantissement")+L("M55 44L130 70M160 44V70M265 44L190 70")+R(30,140,120,34,"Sortie en capital")+R(170,140,120,34,"Sortie en rente")+L("M130 110L90 140M190 110L230 140")),
+html:`<div class="tw"><table><tr><th>Opération</th><th>Effet sur le contrat</th></tr>
+<tr><td>Rachat partiel</td><td>Le contrat continue avec moins d’épargne</td></tr>
+<tr><td>Rachat total</td><td>Le contrat est clos définitivement</td></tr>
+<tr><td>Avance</td><td>Prêt de l’assureur, remboursable avec intérêts ; le contrat n’est pas diminué</td></tr>
+<tr><td>Nantissement</td><td>Contrat donné en garantie à un créancier</td></tr>
+<tr><td>Sortie en rente</td><td>Choix irréversible, capital cédé à l’assureur</td></tr></table></div>
+<div class="f">Avance maximale : 80 % de l’épargne en euros, 60 % en UC</div>`}],
+retenir:["Assurance vie = contrat forfaitaire : une somme fixée d’avance, pas la réparation d’un dommage.","Trois familles : décès, vie, mixte.","Fonds en euros = sécurité et effet cliquet ; unités de compte = rendement incertain.","Les frais (entrée, versement, gestion, arbitrage) réduisent l’épargne qui fructifie.","Rachat, avance, nantissement et rente ont des conséquences différentes sur le contrat."],
+cas:{orga:"Delmas Conseil est un cabinet de courtage fictif spécialisé dans l’assurance de personnes. Il suit les contrats multisupports de ses clients.",mission:"Vous êtes gestionnaire de contrats au cabinet. Mme Roche, cliente, détient deux contrats d’assurance vie. Vous lui expliquez leur fonctionnement, puis vous la conseillez.",
+svg:S(320,170,L("M30 140H300","#999")+`<rect x="40" y="30" width="40" height="110" fill="#0e7c86"/><rect x="110" y="35" width="40" height="105" fill="#f08a24"/><rect x="180" y="33" width="40" height="107" fill="#0e7c86"/><rect x="250" y="34" width="40" height="106" fill="#f08a24"/>`+T(60,24,"5 000",12)+T(130,29,"4 850",12)+T(200,27,"4 971",12)+T(270,28,"4 941",12)+T(60,158,"versé",11)+T(130,158,"investi",11)+T(200,158,"+ gains",11)+T(270,158,"net",11)),
+docs:[{titre:"Document 1 : contrat A de Mme Roche (fonds en euros)",html:`<div class="tw"><table><tr><th>Donnée</th><th>Valeur</th></tr><tr><td>Versement initial</td><td>5 000 €</td></tr><tr><td>Frais d’entrée</td><td>3 %</td></tr><tr><td>Rendement brut annuel</td><td>2,5 %</td></tr><tr><td>Frais de gestion</td><td>0,6 % de l’épargne en fin d’année</td></tr></table></div>`},
+{titre:"Document 2 : contrat B de Mme Roche (unités de compte)",html:`<div class="tw"><table><tr><th>Donnée</th><th>Valeur</th></tr><tr><td>Unités détenues au 31/12/N</td><td>120</td></tr><tr><td>Valeur d’une unité</td><td>25 €</td></tr><tr><td>Frais de gestion annuels</td><td>1 % des unités</td></tr></table></div>`},
+{titre:"Document 3 : demande de la cliente",html:`<p>Quelques années plus tard, l’épargne du contrat A atteint 12 000 €. Mme Roche a besoin de 6 000 € pendant 18 mois, mais veut conserver son contrat. Elle hésite entre un rachat partiel et une avance.</p>`}],
+qs:[
+{q:"Identifiez le support de chaque contrat et précisez ce que l’assureur garantit dans chaque cas.",pts:3,corr:"Le contrat A est un fonds en euros : le capital net de frais et les intérêts déjà crédités sont garantis (effet cliquet). Le contrat B est en unités de compte : seul le nombre d’unités est garanti, pas leur valeur.<br><i>Barème : 1 pt pour l’identification des deux supports, 2 pts pour les garanties.</i>"},
+{q:"Contrat A : calculez l’épargne à la fin de la première année, après frais de gestion.",pts:5,corr:"Frais d’entrée : 5 000 × 3 % = 150 €, donc 4 850 € investis. Gains : 4 850 × 2,5 % = 121,25 €, soit 4 971,25 €. Frais de gestion : 4 971,25 × 0,6 % ≈ 29,83 €. Épargne finale : 4 941,42 €.<br><i>Barème : 1 pt par étape (frais d’entrée, somme investie, gains, frais de gestion, résultat).</i>"},
+{q:"Contrat B : calculez le nombre d’unités restantes et la valeur du contrat après frais, puis expliquez comment les frais sont prélevés.",pts:5,corr:"Frais : 120 × 1 % = 1,2 unité retirée, il reste 118,8 unités. Valeur : 118,8 × 25 = 2 970 €. Les frais ne sont pas payés en argent : ils réduisent le nombre d’unités détenues.<br><i>Barème : 2 pts pour le nombre d’unités, 2 pts pour la valeur, 1 pt pour l’explication.</i>"},
+{q:"Que conseillez-vous à Mme Roche : rachat partiel ou avance ? Argumentez, avec un calcul.",pts:7,corr:"Plafond de l’avance sur un fonds en euros : 12 000 × 80 % = 9 600 €, donc 6 000 € sont possibles. L’avance est un prêt de l’assureur, remboursable avec intérêts, qui ne diminue pas le contrat : l’épargne continue de se valoriser et l’opération est neutre fiscalement. Le rachat partiel est un retrait définitif : l’épargne diminue et les gains compris dans la somme retirée sont imposés. Le besoin étant temporaire, l’avance est préférable, si elle est prévue par le contrat et remboursée à temps.<br><i>Barème : plafond calculé 2 pts, caractéristiques de l’avance 2 pts, du rachat 2 pts, conclusion argumentée 1 pt.</i>"}]},
+qcm:[
+{q:"Parce que l’assurance vie est forfaitaire, que peut-on faire ?",o:["Demander à l’assureur de poursuivre le responsable du décès","Réduire le capital selon le dommage réel","Cumuler plusieurs contrats sur la même tête","Résilier le premier contrat avant d’en prendre un autre"],a:2,e:"Aucun dommage n’est réparé : les contrats s’additionnent et l’assureur n’a pas de recours contre un responsable."},
+{q:"Selon l’article L132-5-1 du Code des assurances, quel est le délai de renonciation ?",o:["30 jours calendaires révolus","15 jours ouvrés","8 ans","48 heures"],a:0,e:"La renonciation se fait par lettre recommandée dans les 30 jours calendaires révolus après l’information de la conclusion."},
+{q:"Un versement de 2 000 € supporte 4 % de frais d’entrée. Quelle somme est investie ?",o:["2 080 €","1 960 €","1 900 €","1 920 €"],a:3,e:"2 000 × 4 % = 80 € de frais ; 2 000 − 80 = 1 920 €."},
+{q:"Un contrat contient 150 UC valant 20 € chacune. Quelle est sa valeur ?",o:["170 €","3 000 €","130 €","7,5 €"],a:1,e:"Valeur = nombre d’UC × valeur d’une UC = 150 × 20 = 3 000 €."},
+{q:"Que signifie l’effet cliquet sur un fonds en euros ?",o:["La valeur des UC est garantie","Les frais de gestion sont plafonnés","Les intérêts crédités chaque année sont définitivement acquis","Le souscripteur choisit lui-même les supports"],a:2,e:"Une fois crédités, les intérêts annuels ne peuvent plus être perdus."},
+{q:"Selon l’article L132-9, que change l’acceptation du bénéficiaire ?",o:["Il peut être remplacé librement","Le souscripteur a besoin de son accord pour modifier la clause ou racheter","Le contrat devient un contrat de capitalisation","Le capital entre dans la succession"],a:1,e:"L’acceptation rend la désignation irrévocable sans l’accord du bénéficiaire : changement de clause, rachat, arbitrage et avance sont bloqués."},
+{q:"L’épargne d’un contrat en euros est de 15 000 €. Quel est le plafond de l’avance ?",o:["12 000 €","9 000 €","10 500 €","15 000 €"],a:0,e:"Le plafond est de 80 % de l’épargne pour un contrat en euros : 15 000 × 80 % = 12 000 € (60 % pour les UC)."},
+{q:"Un assuré cesse de payer ses primes sur un contrat à capital différé qui a une provision mathématique suffisante. Que se passe-t-il à la fin de la procédure ?",o:["Résiliation pure et simple","L’assureur réclame les primes en justice","Le capital est doublé","Les garanties sont réduites et le contrat est maintenu"],a:3,e:"L’assureur n’a pas d’action pour exiger les primes. Quand une provision existe, le contrat est réduit ; la résiliation pure vaut pour les contrats sans provision, comme la temporaire décès."}],
+vf:[
+{q:"Une assurance temporaire décès verse un capital même si l’assuré est vivant à l’échéance.",a:false,e:"Si l’assuré survit au terme, l’assureur est libéré : les primes sont dites à fonds perdus."},
+{q:"Une rente réversible réduit le montant de la rente versée dès le départ.",a:true,e:"La réversion protège un bénéficiaire mais diminue immédiatement et définitivement la rente."},
+{q:"Une avance est un prêt de l’assureur qui ne diminue pas la valeur du contrat.",a:true,e:"Le contrat continue à se valoriser ; l’avance est remboursée avec intérêts."},
+{q:"Piège : un rachat partiel entraîne la clôture du contrat.",a:false,e:"Seul le rachat total clôt le contrat ; après un rachat partiel, le contrat continue et peut recevoir de nouveaux versements."},
+{q:"Piège : sur un contrat en unités de compte, l’assureur garantit la valeur du capital.",a:false,e:"Seul le nombre d’unités est garanti ; leur valeur suit les marchés."},
+{q:"Sans clause bénéficiaire, le capital versé au décès entre dans la succession de l’assuré.",a:true,e:"Sans désignation, le capital revient au patrimoine de l’assuré (article L132-11)."}],
+fc:[
+{t:"Contrat forfaitaire",d:"Contrat qui verse une somme prévue d’avance, sans lien avec un dommage. Conséquence : cumul possible de plusieurs contrats."},
+{t:"Contre-assurance",d:"Clause qui prévoit un capital en cas de décès avant l’échéance d’un contrat en cas de vie. Elle coûte un supplément de prime."},
+{t:"Provision mathématique",d:"Engagement de l’assureur envers l’assuré. Si elle est suffisante, un contrat dont les primes ne sont plus payées est réduit, pas résilié."},
+{t:"Effet cliquet",d:"Les intérêts crédités chaque année sont définitivement acquis. Exemple : 3 % crédités sur 10 000 € = 300 € qui ne peuvent plus baisser."},
+{t:"Quel est l’intérêt d’un arbitrage ?",d:"Il déplace l’épargne d’un support à un autre dans le même contrat, parfois avec des frais d’arbitrage. Exemple : passer d’actions à obligations."},
+{t:"Nantissement",d:"Mise en gage du contrat au profit d’un créancier. Le souscripteur ne peut plus racheter et le créancier passe avant le bénéficiaire."},
+{t:"Faculté de renonciation",d:"Droit de renoncer par lettre recommandée dans les 30 jours calendaires révolus (article L132-5-1). L’assureur rembourse les sommes versées."},
+{t:"Sortie en rente : quel risque ?",d:"Le choix est irréversible et le capital est cédé à l’assureur. Avantageux si l’espérance de vie est dépassée, perdu pour les héritiers sinon."}]
+},{
+id:"succ",theme:"patri",titre:"Régimes matrimoniaux et successions",
+intro:"Le patrimoine regroupe tout ce qu’une personne possède et doit, biens comme dettes. Le régime matrimonial fixe ce qui appartient à chaque époux ou au couple. Au décès, la loi désigne les héritiers, protège certains d’entre eux et fixe l’impôt à payer.",
+sections:[
+{titre:"Patrimoine et régimes matrimoniaux",
+svg:S(320,150,T(55,16,"Séparation",12)+R(10,26,40,50,"","#0e7c86")+R(60,26,40,50,"","#f08a24")+T(30,92,"M.",11)+T(80,92,"Mme",11)+T(160,16,"Légal",12)+R(112,26,30,50,"","#0e7c86")+R(146,26,28,50,"","#8fbcbf")+R(178,26,30,50,"","#f08a24")+T(127,92,"propres",10)+T(160,106,"communs",10)+T(193,92,"propres",10)+T(265,16,"Universelle",12)+R(225,26,85,50,"Tout commun","#8fbcbf","#23323a")+T(160,136,"propres = à un époux · communs = au couple",11)),
+html:`<div class="tw"><table><tr><th>Régime</th><th>Biens</th><th>Dettes</th></tr>
+<tr><td>Séparation de biens</td><td>Chacun garde les siens ; un achat commun est en indivision</td><td>Chacun répond des siennes</td></tr>
+<tr><td>Légal (acquêts)</td><td>Propres : avant mariage, dons, héritages ; communs : revenus et achats du couple</td><td>Personnelles, sauf ménage et enfants (les deux)</td></tr>
+<tr><td>Communauté universelle</td><td>Presque tout est commun</td><td>Toutes communes</td></tr></table></div>
+<div class="f">Masse successorale = actif − dettes</div>
+<div class="f">Régime légal : actif = biens propres du défunt + biens communs ÷ 2</div>
+<p>À la dissolution du régime légal, les biens communs sont partagés par moitié.</p>`},
+{titre:"Héritiers et protection",
+svg:S(320,120,R(5,10,70,50,"","#0e7c86")+R(85,10,70,50,"","#f08a24")+R(165,10,70,50,"","#0e7c86")+R(245,10,70,50,"","#f08a24")+T(40,32,"1er ordre",11,"#fff")+T(40,48,"Enfants",11,"#fff")+T(120,32,"2e ordre",11,"#fff")+T(120,48,"Parents, fratrie",10,"#fff")+T(200,32,"3e ordre",11,"#fff")+T(200,48,"Grands-parents",10,"#fff")+T(280,32,"4e ordre",11,"#fff")+T(280,48,"Oncles, cousins",10,"#fff")+T(160,95,"un ordre appelé écarte les suivants",12)),
+html:`<div class="tw"><table><tr><th>Défunt laissant</th><th>Réserve</th><th>Quotité disponible</th></tr>
+<tr><td>1 enfant</td><td>1/2</td><td>1/2</td></tr><tr><td>2 enfants</td><td>2/3</td><td>1/3</td></tr><tr><td>3 enfants ou plus</td><td>3/4</td><td>1/4</td></tr></table></div>
+<div class="tw"><table><tr><th>Famille du défunt</th><th>Droits du conjoint</th></tr>
+<tr><td>Enfants communs</td><td>1/4 en pleine propriété ou tout en usufruit</td></tr>
+<tr><td>Un enfant d’une autre union</td><td>1/4 en pleine propriété</td></tr>
+<tr><td>Ses deux parents</td><td>1/2 en pleine propriété</td></tr>
+<tr><td>Fratrie ou autres</td><td>Toute la succession</td></tr></table></div>
+<p>La réserve ne peut pas être retirée aux enfants ; le reste, la quotité disponible, se lègue par testament.</p>`},
+{titre:"Fiscalité et transmission",
+svg:S(320,160,L("M20 140H305","#999")+`<rect x="30" y="120" width="35" height="20" fill="#0e7c86"/><rect x="85" y="110" width="35" height="30" fill="#f08a24"/><rect x="140" y="100" width="35" height="40" fill="#0e7c86"/><rect x="195" y="70" width="35" height="70" fill="#f08a24"/><rect x="250" y="40" width="35" height="100" fill="#0e7c86"/>`+T(47,112,"5 %",12)+T(102,102,"10 %",12)+T(157,92,"15 %",12)+T(212,62,"20 %",12)+T(267,32,"30 %",12)+T(160,157,"taux de la ligne directe, par tranche croissante",10)),
+html:`<div class="tw"><table><tr><th>Part taxable (ligne directe)</th><th>Taux</th></tr>
+<tr><td>jusqu’à 8 072 €</td><td>5 %</td></tr><tr><td>8 073 à 12 109 €</td><td>10 %</td></tr><tr><td>12 110 à 15 932 €</td><td>15 %</td></tr><tr><td>15 933 à 552 324 €</td><td>20 %</td></tr><tr><td>au-delà</td><td>30 à 45 %</td></tr></table></div>
+<div class="f">Base taxable = part de l’héritier − abattement (100 000 € parent ↔ enfant)</div>
+<p>Si le conjoint prend l’usufruit, sa valeur dépend de son âge : à 65 ans, l’usufruit vaut 40 % du bien et la nue-propriété 60 %.</p>
+<p>Le testament transmet la quotité disponible ; la donation transmet de son vivant, de façon irrévocable.</p>`}],
+retenir:["Patrimoine = actif − dettes ; à la date du décès, on parle de masse successorale.","Le régime matrimonial sépare biens propres et biens communs ; le régime légal partage les communs par moitié.","La loi classe les héritiers en quatre ordres ; un ordre appelé écarte les suivants.","Les enfants sont protégés par la réserve ; le reste est la quotité disponible.","Les droits dépendent du lien de parenté : abattement puis barème par tranches."],
+cas:{orga:"Hartmann Assurances est une agence générale fictive qui accompagne les familles de ses clients lors d’un décès.",mission:"Vous êtes gestionnaire à l’agence. M. Keller vient de décéder. Vous estimez sa succession et comparez les deux options offertes à sa veuve.",
+svg:S(320,170,L("M25 140H300","#999")+`<rect x="40" y="100" width="45" height="40" fill="#0e7c86"/><rect x="105" y="80" width="45" height="60" fill="#f08a24"/><rect x="170" y="133" width="45" height="7" fill="#d62828"/><rect x="235" y="47" width="45" height="93" fill="#0e7c86"/>`+T(62,92,"120",12)+T(127,72,"180",12)+T(192,125,"−20",12)+T(257,39,"280",12)+T(62,158,"propres",11)+T(127,158,"communs ÷2",11)+T(192,158,"dettes ÷2",11)+T(257,158,"masse",11)+T(160,14,"en milliers d’euros",11)),
+docs:[{titre:"Document 1 : patrimoine au jour du décès",html:`<div class="tw"><table><tr><th>Élément</th><th>Montant</th></tr><tr><td>Biens propres du défunt (terrain hérité)</td><td>120 000 €</td></tr><tr><td>Biens communs (maison et comptes)</td><td>360 000 €</td></tr><tr><td>Dettes communes (emprunt restant)</td><td>40 000 €</td></tr><tr><td>Dettes propres du défunt</td><td>0 €</td></tr></table></div>`},
+{titre:"Document 2 : famille et règles de calcul",html:`<p>Les époux se sont mariés sans contrat. Ils ont deux enfants communs, Léa et Tom. Mme Keller a 58 ans. Chaque enfant bénéficie d’un abattement de 100 000 €. Le barème applique 5 % sur les 8 072 premiers euros taxables.</p>`},
+{titre:"Document 3 : valeur de l’usufruit selon l’âge",html:`<div class="tw"><table><tr><th>Âge de l’usufruitier</th><th>Usufruit</th><th>Nue-propriété</th></tr><tr><td>Moins de 51 ans</td><td>60 %</td><td>40 %</td></tr><tr><td>Moins de 61 ans</td><td>50 %</td><td>50 %</td></tr><tr><td>Moins de 71 ans</td><td>40 %</td><td>60 %</td></tr></table></div>`}],
+qs:[
+{q:"Justifiez le régime matrimonial applicable aux époux Keller et expliquez pourquoi le terrain est un bien propre.",pts:3,corr:"Les époux se sont mariés sans contrat : le régime légal, la communauté réduite aux acquêts, s’applique d’office. Le terrain a été hérité pendant le mariage : un héritage reste un bien propre de l’époux qui le reçoit.<br><i>Barème : 1 pt pour le régime, 2 pts pour la justification du bien propre.</i>"},
+{q:"Calculez la masse successorale de M. Keller.",pts:5,corr:"Actif : 120 000 + 360 000 ÷ 2 = 300 000 €. Passif : 0 + 40 000 ÷ 2 = 20 000 €. Masse : 300 000 − 20 000 = 280 000 €.<br><i>Barème : actif 2 pts, passif 1 pt, masse 2 pts.</i>"},
+{q:"Mme Keller choisit le quart en pleine propriété. Calculez sa part, la part de chaque enfant et les droits dus par Léa.",pts:5,corr:"Conjoint : 280 000 × 1/4 = 70 000 €. Reste : 210 000 €, soit 105 000 € par enfant. Base taxable : 105 000 − 100 000 = 5 000 €, taxée à 5 % : 250 €.<br><i>Barème : 1 pt par résultat (part du conjoint, reste, part d’un enfant, base taxable, droits).</i>"},
+{q:"Mme Keller peut aussi choisir la totalité en usufruit. Comparez les deux options et recommandez-en une.",pts:7,corr:"À 58 ans (moins de 61 ans), l’usufruit vaut 50 % : 140 000 €, et la nue-propriété 140 000 €, soit 70 000 € par enfant. Cette somme reste sous l’abattement de 100 000 € : aucun droit. Avec le quart en pleine propriété, chaque enfant paie 250 €. L’usufruit évite l’impôt aux enfants et laisse à la veuve la jouissance de tout (maison, revenus), mais elle n’est pas propriétaire et a besoin de l’accord des nus-propriétaires pour vendre. Le quart lui donne un bien dont elle dispose librement. Si elle veut garder son niveau de vie sans coût fiscal, l’usufruit est préférable.<br><i>Barème : valeur de l’usufruit et de la nue-propriété 2 pts, 70 000 € par enfant et droits nuls 2 pts, comparaison argumentée 2 pts, recommandation 1 pt.</i>"}]},
+qcm:[
+{q:"Comment se calcule la masse successorale ?",o:["Actif + dettes","Actif − dettes","Seulement les biens immobiliers","Uniquement les biens communs"],a:1,e:"On retire les dettes de l’ensemble des biens existants au jour du décès."},
+{q:"Au régime légal, comment est classé un salaire perçu pendant le mariage ?",o:["Bien propre de celui qui le perçoit","Bien propre de son conjoint","Bien de la succession","Bien commun"],a:3,e:"Les revenus du travail alimentent la communauté : ce sont des acquêts."},
+{q:"Un défunt laisse deux enfants. Quelle est la réserve héréditaire ?",o:["2/3 de la succession","1/2 de la succession","3/4 de la succession","1/3 de la succession"],a:0,e:"Avec deux enfants, la réserve est de 2/3 et la quotité disponible de 1/3."},
+{q:"Quel abattement s’applique entre un parent et son enfant en succession ?",o:["15 932 €","7 967 €","100 000 €","1 594 €"],a:2,e:"L’abattement entre parent et enfant est de 100 000 €."},
+{q:"Le défunt laisse des enfants communs. Que peut choisir le conjoint survivant ?",o:["Seulement la moitié en pleine propriété","Le quart en pleine propriété ou la totalité en usufruit","Rien, il n’est pas héritier","Les trois quarts en pleine propriété"],a:1,e:"Face à des enfants communs, le conjoint choisit entre le quart en pleine propriété et l’usufruit de tout."},
+{q:"Un usufruitier a 65 ans. Quelle part de la valeur du bien représente l’usufruit ?",o:["60 %","50 %","30 %","40 %"],a:3,e:"Pour un usufruitier de moins de 71 ans, l’usufruit vaut 40 % et la nue-propriété 60 %."},
+{q:"Un enfant reçoit 120 000 € par succession. Après l’abattement de 100 000 €, quels sont les droits (tranches : 5 % jusqu’à 8 072 €, 10 % jusqu’à 12 109 €, 15 % jusqu’à 15 932 €, 20 % au-delà) ?",o:["4 000 €","2 400 €","2 194,35 €","24 000 €"],a:2,e:"Base : 20 000 €. 8 072 × 5 % = 403,60 ; 4 037 × 10 % = 403,70 ; 3 823 × 15 % = 573,45 ; 4 068 × 20 % = 813,60. Total : 2 194,35 €."},
+{q:"M. Dupré est marié sous séparation de biens : 200 000 € de biens propres et 50 000 € de dettes propres. Quelle est la masse successorale ?",o:["150 000 €","250 000 €","75 000 €","100 000 €"],a:0,e:"En séparation de biens, seule compte la part du défunt : 200 000 − 50 000 = 150 000 €."}],
+vf:[
+{q:"En séparation de biens, chaque époux répond de ses propres dettes.",a:true,e:"Aucune communauté n’existe : chacun gère son patrimoine et ses dettes."},
+{q:"Un concubin hérite automatiquement comme un époux.",a:false,e:"Le concubin n’a aucun droit successoral légal ; il faut un testament."},
+{q:"Un parent peut déshériter totalement son enfant.",a:false,e:"L’enfant est héritier réservataire : la réserve lui est protégée."},
+{q:"Piège : le quart du conjoint se calcule sur tout le patrimoine du couple, y compris sa propre moitié des biens communs.",a:false,e:"Le conjoint reprend d’abord sa moitié des biens communs ; ses droits successoraux portent sur les biens propres du défunt et sur l’autre moitié des biens communs."},
+{q:"Piège : un enfant qui a reçu 100 000 € en donation il y a 10 ans bénéficie encore d’un abattement complet de 100 000 € à la succession.",a:false,e:"L’abattement se renouvelle tous les 15 ans : une donation plus récente consomme l’abattement (à confirmer sur la réglementation en vigueur)."},
+{q:"Un cadeau d’anniversaire proportionné aux moyens du donateur n’a pas à être déclaré.",a:true,e:"C’est un présent d’usage : exonéré de droits tant qu’il n’appauvrit pas le donateur."}],
+fc:[
+{t:"Masse successorale",d:"Valeur nette du patrimoine du défunt : biens moins dettes. Exemple : 300 000 − 20 000 = 280 000 €."},
+{t:"Acquêts",d:"Biens acquis pendant le mariage avec des revenus communs. Au régime légal, ils sont partagés par moitié à la dissolution."},
+{t:"Réserve héréditaire",d:"Part obligatoirement réservée aux héritiers protégés. Exemple : 2 enfants, 2/3 de la succession."},
+{t:"Quotité disponible",d:"Part dont on dispose librement par testament ou donation. Exemple : 1/3 avec deux enfants."},
+{t:"Usufruit ou nue-propriété ?",d:"Usufruit : usage et revenus d’un bien. Nue-propriété : le bien lui-même, sans l’usage. Exemple : usufruitier de 65 ans, usufruit 40 %, nue-propriété 60 %."},
+{t:"Donation-partage",d:"Acte par lequel des parents répartissent leurs biens entre leurs enfants de leur vivant. Acceptée, elle n’est plus remise en cause."},
+{t:"Trois formes de testament",d:"Olographe (écrit à la main), authentique (reçu par un notaire avec deux témoins), mystique (enveloppe cachetée remise au notaire)."},
+{t:"Dévolution légale : quelle règle ?",d:"Les héritiers sont classés en quatre ordres. Un ordre appelé écarte les suivants ; au sein d’un ordre, le degré le plus proche l’emporte."}]
+}];
+
+/* ===== Moteur générique ===== */
+const KEY="rev_progress_v1";
+const $=s=>document.querySelector(s);
+let P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const done=c=>{const p=P[c.id]||{};return !!(p.qcm!=null&&p.vf&&p.fc)};
+const TABS=["Cours","Cas BTS","QCM","Vrai / Faux","Flashcards"];
+const th=id=>THEMES.find(t=>t.id===id);
+
+function home(){
+  const n=CHAPS.filter(done).length,pc=Math.round(100*n/CHAPS.length);
+  let h=`<div class="hd"><h1>${APP.matiere}</h1><small>${APP.niveau}</small><div class="bar"><i style="width:${pc}%"></i></div><small>${n} / ${CHAPS.length} chapitre(s) validé(s)</small></div>`;
+  THEMES.forEach(t=>{const cs=CHAPS.filter(c=>c.theme===t.id);if(!cs.length)return;
+    h+=`<h2 class="th" style="--tc:${t.couleur}">${t.nom}</h2>`;
+    cs.forEach(c=>h+=`<button class="nav cd" style="--tc:${t.couleur};background:#fffdf7;color:inherit" data-ch="${c.id}"><b>${c.titre}</b><span>${done(c)?"✔ Validé":"À réviser"}</span></button>`)});
+  h+=`<div class="hint"><b>Installer l’appli</b><br>Android (Chrome) : menu ⋮ puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».<br>iPhone (Safari) : bouton Partager puis « Sur l’écran d’accueil ».</div>`;
+  $("#app").innerHTML=h;
+}
+function chap(id,tab){
+  const c=CHAPS.find(x=>x.id===id),t=th(c.theme);
+  let h=`<button class="nav back" data-home="1">← Accueil</button><h1 style="color:${t.couleur}">${c.titre}</h1><div class="tabs">`;
+  TABS.forEach((n,i)=>h+=`<button class="nav${i===tab?" on":""}" data-tab="${i}" data-ch="${id}">${n}</button>`);
+  h+=`</div>`+[cours,cas,()=>quiz(c,"qcm"),()=>quiz(c,"vf"),flash][tab](c);
+  $("#app").innerHTML=h;window.scrollTo(0,0);
+}
+function cours(c){
+  let h=`<p>${c.intro}</p>`;
+  c.sections.forEach(s=>h+=`<h2>${s.titre}</h2>${s.svg}${s.html}`);
+  return h+`<div class="keep"><h3>À retenir</h3><ul>${c.retenir.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+}
+function cas(c){
+  const k=c.cas;let h=`<div class="box"><b>Organisation</b><p>${k.orga}</p><b>Mission</b><p>${k.mission}</p></div>${k.svg}`;
+  k.docs.forEach(d=>h+=`<div class="box"><b>${d.titre}</b>${d.html}</div>`);
+  h+=`<p><b>Total : ${k.qs.reduce((t,q)=>t+q.pts,0)} points</b></p>`;
+  k.qs.forEach((q,i)=>h+=`<div class="q"><b>Question ${i+1} (${q.pts} points)</b><p>${q.q}</p><button class="rev" data-rev="1">Voir la correction</button><div class="ex">${q.corr}</div></div>`);
+  return h;
+}
+function quiz(c,kind){
+  const items=c[kind];
+  let h=kind==="qcm"?"":`<p>Vrai ou faux ?</p>`;
+  items.forEach((it,i)=>{
+    const opts=kind==="qcm"?it.o:["Vrai","Faux"],a=kind==="qcm"?it.a:(it.a?0:1);
+    h+=`<div class="q" data-kind="${kind}" data-ch="${c.id}" data-a="${a}"><b>${i+1}. ${it.q}</b>`+opts.map((o,k)=>`<button class="ans" data-k="${k}">${o}</button>`).join("")+`<div class="ex">${it.e}</div></div>`});
+  return h+`<div class="sc" id="sc"></div>`;
+}
+function flash(c){
+  return `<p>Touchez une carte pour la retourner.</p>`+c.fc.map((f,i)=>`<div class="fc" data-ch="${c.id}" data-i="${i}" role="button" tabindex="0"><b>${f.t}</b><div class="d" style="display:none">${f.d}</div></div>`).join("")+`<div class="sc" id="sc"></div>`;
+}
+function answer(btn){
+  const q=btn.closest(".q");if(!q||q.classList.contains("done"))return;
+  q.classList.add("done");
+  const a=+q.dataset.a,k=+btn.dataset.k;
+  q.querySelectorAll(".ans").forEach(b=>{const bk=+b.dataset.k;
+    if(bk===a)b.classList.add("ok");else if(b===btn)b.classList.add("ko");b.disabled=true});
+  if(k===a)q.dataset.good="1";
+  const all=document.querySelectorAll('.q[data-kind="'+q.dataset.kind+'"]'),fin=[...all].every(x=>x.classList.contains("done"));
+  if(fin){const s=[...all].filter(x=>x.dataset.good==="1").length;
+    $("#sc").textContent="Score : "+s+" / "+all.length;
+    const p=P[q.dataset.ch]=P[q.dataset.ch]||{};
+    if(q.dataset.kind==="qcm")p.qcm=Math.max(p.qcm||0,s);else p.vf=true;save()}
+}
+function flip(card){
+  card.classList.toggle("flip");const d=card.querySelector(".d");
+  d.style.display=card.classList.contains("flip")?"block":"none";card.dataset.seen="1";
+  const all=document.querySelectorAll(".fc");
+  if([...all].every(x=>x.dataset.seen==="1")){const p=P[card.dataset.ch]=P[card.dataset.ch]||{};p.fc=true;save();$("#sc").textContent="Toutes les cartes sont vues ✔"}
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,.fc");if(!t)return;
+  if(t.classList.contains("ans"))answer(t);
+  else if(t.classList.contains("fc"))flip(t);
+  else if(t.dataset.rev){t.closest(".q").classList.add("done");t.style.display="none"}
+  else if(t.dataset.home)home();
+  else if(t.dataset.tab!=null)chap(t.dataset.ch,+t.dataset.tab);
+  else if(t.dataset.ch)chap(t.dataset.ch,0);
+});
+$("#foot").textContent="Révisions BTS · "+APP.lycee+" · "+APP.ville;
+home();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
